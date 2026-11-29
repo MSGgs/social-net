@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Физическая лаборатория</title>
+  <meta name="description" content="Конструктор механизмов на Matter.js: собирай детали, соединяй шарнирами и пружинами, запускай симуляцию." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" data-mode="edit">
+    <!-- ============ ВЕРХНЯЯ ПАНЕЛЬ ============ -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">⌁</span>
+        <span class="brand-name">PHYSICS&nbsp;LAB</span>
+        <span id="modeBadge" class="mode-badge">КОНСТРУКТОР</span>
+      </div>
+
+      <div class="sim-controls">
+        <button id="btnPlay" class="btn btn-primary" title="Запуск / пауза (Пробел)">▶ <span>Запуск</span></button>
+        <button id="btnStep" class="btn" title="Один шаг (пауза)">⏭</button>
+        <button id="btnReset" class="btn" title="Сброс к конструкции (R)">⟲ <span>Сброс</span></button>
+        <div class="seg" id="speedSeg" title="Скорость времени">
+          <button data-speed="0.25">¼×</button>
+          <button data-speed="0.5">½×</button>
+          <button data-speed="1" class="on">1×</button>
+          <button data-speed="2">2×</button>
+        </div>
+        <span id="simClock" class="clock">0.00 с</span>
+      </div>
+
+      <div class="menu-controls">
+        <button id="btnUndo" class="btn icon" title="Отменить (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="btn icon" title="Повторить (Ctrl+Y)">↷</button>
+        <button id="btnGallery" class="btn" title="Готовые механизмы">▦ <span>Примеры</span></button>
+        <button id="btnChallenges" class="btn" title="Инженерные испытания">🎯 <span>Испытания</span></button>
+        <div class="dropdown">
+          <button id="btnFile" class="btn" title="Файл">☰ <span>Файл</span></button>
+          <div class="dropdown-menu" id="fileMenu">
+            <button data-act="new">Новая конструкция</button>
+            <button data-act="save">Сохранить…</button>
+            <button data-act="load">Открыть сохранённое…</button>
+            <hr />
+            <button data-act="export">Экспорт в файл .json</button>
+            <button data-act="import">Импорт из файла…</button>
+            <button data-act="share">Скопировать ссылку для обмена</button>
+            <hr />
+            <button data-act="help">Справка и горячие клавиши</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ ЛЕВАЯ ПАНЕЛЬ: ДЕТАЛИ И ИНСТРУМЕНТЫ ============ -->
+    <aside class="sidebar left" id="leftPanel">
+      <section class="panel-block edit-only">
+        <h3>Инструменты</h3>
+        <div class="tool-grid" id="editTools">
+          <button data-tool="select" class="tool on" title="Выбор и перемещение (V)"><i>⬚</i>Выбор</button>
+          <button data-tool="pan" class="tool" title="Перемещение холста (пробел + мышь, правая кнопка)"><i>✋</i>Холст</button>
+        </div>
+      </section>
+
+      <section class="panel-block edit-only">
+        <h3>Детали <small>перетащи на холст</small></h3>
+        <div class="part-grid" id="partPalette"></div>
+      </section>
+
+      <section class="panel-block edit-only">
+        <h3>Соединения</h3>
+        <div class="tool-grid" id="jointTools">
+          <button data-tool="hinge" class="tool" title="Шарнир / ось (H). Клик по месту перекрытия двух тел. Одно тело — крепление к миру."><i>◉</i>Шарнир</button>
+          <button data-tool="spring" class="tool" title="Пружина (S). Клик по первому телу, затем по второму или по пустому месту."><i>〰</i>Пружина</button>
+          <button data-tool="rope" class="tool" title="Верёвка (T). Ограничивает максимальное расстояние."><i>⌇</i>Верёвка</button>
+          <button data-tool="weld" class="tool" title="Жёсткая сварка (W). Два тела становятся одним жёстким узлом."><i>✚</i>Сварка</button>
+        </div>
+        <p class="hint" id="jointHint">Колесо крепится к корпусу осью: выбери «Шарнир» и нажми на центр колеса поверх корпуса.</p>
+      </section>
+
+      <section class="panel-block sim-only">
+        <h3>Взаимодействие</h3>
+        <div class="tool-grid" id="simTools">
+          <button data-tool="grab" class="tool on" title="Тянуть тела мышью (1)"><i>✊</i>Тянуть</button>
+          <button data-tool="impulse" class="tool" title="Толкнуть: потяни от тела — стрелка задаёт направление и силу (2)"><i>➶</i>Импульс</button>
+          <button data-tool="spawn" class="tool" title="Бросить новое тело в мир (3)"><i>✦</i>Бросить</button>
+          <button data-tool="cut" class="tool" title="Разрезать соединение (4)"><i>✂</i>Резать</button>
+          <button data-tool="blast" class="tool" title="Взрывная волна (5)"><i>✺</i>Взрыв</button>
+          <button data-tool="simpan" class="tool" title="Двигать камеру"><i>✋</i>Камера</button>
+        </div>
+        <div id="simToolOptions" class="tool-options"></div>
+      </section>
+
+      <section class="panel-block sim-only">
+        <h3>Управление</h3>
+        <p class="hint">Колёса с мотором «по клавишам»: <kbd>←</kbd>/<kbd>→</kbd> или <kbd>A</kbd>/<kbd>D</kbd>. <kbd>Пробел</kbd> — пауза.</p>
+      </section>
+    </aside>
+
+    <!-- ============ ХОЛСТ ============ -->
+    <main class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+      <div class="hud-top-left" id="hudInfo"></div>
+      <div class="challenge-banner" id="challengeBanner" hidden></div>
+      <div class="zoom-ctrl">
+        <button id="zoomIn" title="Приблизить">＋</button>
+        <button id="zoomOut" title="Отдалить">－</button>
+        <button id="zoomFit" title="Показать всё">⤢</button>
+      </div>
+      <div class="drive-ctrl" id="driveCtrl" hidden>
+        <button id="driveLeft">◀</button>
+        <button id="driveRight">▶</button>
+      </div>
+      <button class="panel-toggle" id="toggleLeft" title="Детали">⚙</button>
+      <button class="panel-toggle right" id="toggleRight" title="Свойства">☷</button>
+      <div class="toasts" id="toasts"></div>
+    </main>
+
+    <!-- ============ ПРАВАЯ ПАНЕЛЬ: СВОЙСТВА ============ -->
+    <aside class="sidebar right" id="rightPanel">
+      <div id="propsPanel"></div>
+    </aside>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО ============ -->
+  <div class="modal-back" id="modalBack" hidden>
+    <div class="modal" id="modal">
+      <header><h2 id="modalTitle"></h2><button class="btn icon" id="modalClose">✕</button></header>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden />
+
+  <script src="js/vendor/matter.min.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/parts.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/challenges.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

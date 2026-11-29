@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "name": "Поршень ДВС",
+  "objects": [
+    {
+      "id": "pj9welpbt",
+      "type": "platform",
+      "x": 0,
+      "y": 330,
+      "angle": 0,
+      "isStatic": true,
+      "w": 360,
+      "h": 24,
+      "density": 0.002,
+      "friction": 0.7,
+      "restitution": 0.05,
+      "color": "#5b6680"
+    },
+    {
+      "id": "pj9wemjkb",
+      "type": "platform",
+      "x": -41,
+      "y": -45,
+      "angle": 0,
+      "isStatic": true,
+      "w": 12,
+      "h": 250,
+      "density": 0.002,
+      "friction": 0.7,
+      "restitution": 0.05,
+      "color": "#8a96ad"
+    },
+    {
+      "id": "pj9wenz5w",
+      "type": "platform",
+      "x": 41,
+      "y": -45,
+      "angle": 0,
+      "isStatic": true,
+      "w": 12,
+      "h": 250,
+      "density": 0.002,
+      "friction": 0.7,
+      "restitution": 0.05,
+      "color": "#8a96ad"
+    },
+    {
+      "id": "pj9weo9o5",
+      "type": "platform",
+      "x": 0,
+      "y": -180,
+      "angle": 0,
+      "isStatic": true,
+      "w": 100,
+      "h": 20,
+      "density": 0.002,
+      "friction": 0.7,
+      "restitution": 0.05,
+      "color": "#8a96ad"
+    },
+    {
+      "id": "wj9wepv7c",
+      "type": "wheel",
+      "x": 0,
+      "y": 200,
+      "angle": 0,
+      "isStatic": false,
+      "r": 74,
+      "density": 0.001,
+      "friction": 0.3,
+      "restitution": 0.15,
+      "color": "#454e63",
+      "motor": {
+        "on": false,
+        "speed": 12,
+        "power": 40,
+        "keys": false
+      },
+      "spin": 10,
+      "frictionAir": 0.005
+    },
+    {
+      "id": "pj9werpmm",
+      "type": "plank",
+      "x": 0,
+      "y": 70,
+      "angle": 1.571,
+      "isStatic": false,
+      "w": 160,
+      "h": 14,
+      "density": 0.002,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "color": "#b8c2d6"
+    },
+    {
+      "id": "bj9wety0z",
+      "type": "block",
+      "x": 0,
+      "y": -10,
+      "angle": 0,
+      "isStatic": false,
+      "w": 66,
+      "h": 40,
+      "density": 0.002,
+      "friction": 0,
+      "restitution": 0.1,
+      "color": "#d9dee8",
+      "combustion": 22
+    }
+  ],
+  "joints": [
+    {
+      "id": "jj9weq89m",
+      "type": "hinge",
+      "a": "wj9wepv7c",
+      "ax": 0,
+      "ay": 0,
+      "b": null,
+      "bx": 0,
+      "by": 200,
+      "collide": false,
+      "strength": null
+    },
+    {
+      "id": "jj9wesb03",
+      "type": "hinge",
+      "a": "wj9wepv7c",
+      "ax": 0,
+      "ay": -50,
+      "b": "pj9werpmm",
+      "bx": 80,
+      "by": 0,
+      "collide": false,
+      "strength": null
+    },
+    {
+      "id": "jj9weutbh",
+      "type": "hinge",
+      "a": "pj9werpmm",
+      "ax": -80,
+      "ay": 0,
+      "b": "bj9wety0z",
+      "bx": 0,
+      "by": 0,
+      "collide": false,
+      "strength": null
+    }
+  ],
+  "settings": {
+    "gravity": 1,
+    "jointStrength": 0,
+    "airFriction": 0.004
+  },
+  "focus": "bj9wety0z"
+}
